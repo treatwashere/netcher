@@ -1,0 +1,10 @@
+netcher
+Copyright 2026 treatwashere
+
+netcher is a modified version of Etcher (https://github.com/balena-io/etcher),
+Copyright 2016-2026 Balena Ltd, licensed under the Apache License 2.0.
+
+Changes made in 2026: new name, logo, icons and interface; removed the remote
+banners, error reporting setting and balena's release workflows.
+
+netcher is not affiliated with or endorsed by Balena Ltd.

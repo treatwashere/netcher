@@ -1,5 +1,6 @@
 /*
  * Copyright 2019 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,10 +35,6 @@ interface Setting {
 
 async function getSettingsList(): Promise<Setting[]> {
 	const list: Setting[] = [
-		{
-			name: 'errorReporting',
-			label: i18next.t('settings.errorReporting'),
-		},
 		{
 			name: 'autoBlockmapping',
 			label: i18next.t('settings.trimExtPartitions'),
@@ -139,9 +136,7 @@ export function SettingsModal({ toggleModal }: SettingsModalProps) {
 						fontSize: 14,
 					}}
 					onClick={() =>
-						openExternal(
-							'https://github.com/balena-io/etcher/blob/master/CHANGELOG.md',
-						)
+						openExternal('https://github.com/treatwashere/netcher')
 					}
 				>
 					<GithubSvg
@@ -150,7 +145,7 @@ export function SettingsModal({ toggleModal }: SettingsModalProps) {
 						style={{ marginRight: 8 }}
 					/>
 					<Txt style={{ borderBottom: `1px solid ${colors.foreground.link}` }}>
-						{version}
+						netcher {version}
 					</Txt>
 				</Flex>
 			</Flex>

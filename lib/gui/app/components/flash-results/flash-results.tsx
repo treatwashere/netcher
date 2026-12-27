@@ -1,5 +1,6 @@
 /*
  * Copyright 2019 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,13 +26,12 @@ import styled from 'styled-components';
 import { progress } from '../../../../shared/messages';
 import { bytesToMegabytes } from '../../../../shared/units';
 
-import FlashSvg from '../../../assets/flash.svg';
 import { getDrives } from '../../models/available-drives';
 import { resetState } from '../../models/flash-state';
 import * as selection from '../../models/selection-state';
 import { middleEllipsis } from '../../utils/middle-ellipsis';
 import { Link, Modal, Table } from '../../styled-components';
-import { colors } from '../../theme';
+import { buttonFont, colors } from '../../theme';
 import * as i18next from 'i18next';
 
 const ErrorsTable = styled((props) => <Table<FlashError> {...props} />)`
@@ -60,13 +60,10 @@ const DoneIcon = (props: {
 	allFailed: boolean;
 }) => {
 	const svgProps = {
-		width: '28px',
+		width: '72px',
+		height: '72px',
 		fill: props.color,
-		style: {
-			marginTop: '-25px',
-			marginLeft: '13px',
-			zIndex: 1,
-		},
+		style: { marginBottom: 20 },
 	};
 	return props.allFailed && !props.skipped ? (
 		<TimesCircleSvg {...svgProps} />
@@ -151,20 +148,29 @@ export function FlashResults({
 			<Flex alignItems="center" flexDirection="column">
 				<Flex
 					alignItems="center"
-					mt="50px"
-					mb="32px"
+					mb="12px"
 					color={colors.foreground.subtle}
 					flexDirection="column"
 				>
-					<FlashSvg width="40px" height="40px" className="disabled" />
 					<DoneIcon
 						skipped={skip}
 						allFailed={allFailed}
-						color={allFailed || someFailed ? '#c6c8c9' : '#1ac135'}
+						color={
+							allFailed
+								? '#ff4444'
+								: someFailed
+									? '#fca321'
+									: colors.primary.background
+						}
 					/>
 					<Txt>{middleEllipsis(image, 24)}</Txt>
 				</Flex>
-				<Txt fontSize={24} color="#fff" mb="17px">
+				<Txt
+					fontSize={28}
+					color={colors.warmWhite}
+					mb="16px"
+					style={{ fontFamily: buttonFont, fontWeight: 600 }}
+				>
 					{allFailed
 						? i18next.t('flash.flashFailed')
 						: i18next.t('flash.flashCompleted')}
@@ -173,7 +179,11 @@ export function FlashResults({
 					<Txt color={colors.foreground.subtle}>{i18next.t('flash.skip')}</Txt>
 				) : null}
 			</Flex>
-			<Flex flexDirection="column" color={colors.foreground.subtle}>
+			<Flex
+				flexDirection="column"
+				alignItems="center"
+				color={colors.foreground.subtle}
+			>
 				{results.devices.successful !== 0 ? (
 					<Flex alignItems="center">
 						<CircleSvg width="14px" fill="#1ac135" />
@@ -201,7 +211,8 @@ export function FlashResults({
 				) : null}
 				{!allFailed && (
 					<Txt
-						fontSize="10px"
+						fontSize="13px"
+						mt="6px"
 						style={{
 							fontWeight: 500,
 							textAlign: 'center',

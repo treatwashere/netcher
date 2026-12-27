@@ -1,5 +1,6 @@
 /*
  * Copyright 2019 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +19,7 @@ import ExclamationTriangleSvg from '@fortawesome/fontawesome-free/svgs/solid/tri
 import * as React from 'react';
 import type { FlexProps } from 'rendition';
 import { Flex, Txt } from 'rendition';
+import styled from 'styled-components';
 
 import type { DriveStatus } from '../../../../shared/drive-constraints';
 import { getDriveImageCompatibilityStatuses } from '../../../../shared/drive-constraints';
@@ -31,7 +33,15 @@ import {
 	StepNameButton,
 } from '../../styled-components';
 import { middleEllipsis } from '../../utils/middle-ellipsis';
+import { StepDetails } from '../step-card/step-card';
 import * as i18next from 'i18next';
+
+const TargetList = styled.div`
+	width: 100%;
+	max-height: 96px;
+	overflow-y: auto;
+	font-size: 14px;
+`;
 
 interface TargetSelectorProps {
 	targets: any[];
@@ -86,7 +96,7 @@ export function TargetSelectorButton(props: TargetSelectorProps) {
 			true,
 		).map(getDriveWarning);
 		return (
-			<>
+			<StepDetails>
 				<StepNameButton plain tooltip={props.tooltip}>
 					{warnings.length > 0 && (
 						<DriveCompatibilityWarning warnings={warnings} mr={2} />
@@ -101,7 +111,7 @@ export function TargetSelectorButton(props: TargetSelectorProps) {
 				{target.size != null && (
 					<DetailsText>{prettyBytes(target.size)}</DetailsText>
 				)}
-			</>
+			</StepDetails>
 		);
 	}
 
@@ -119,7 +129,6 @@ export function TargetSelectorButton(props: TargetSelectorProps) {
 					tooltip={`${target.description} ${target.displayName} ${
 						target.size != null ? prettyBytes(target.size) : ''
 					}`}
-					px={21}
 				>
 					{warnings.length > 0 ? (
 						<DriveCompatibilityWarning warnings={warnings} mr={2} />
@@ -130,7 +139,7 @@ export function TargetSelectorButton(props: TargetSelectorProps) {
 			);
 		}
 		return (
-			<>
+			<StepDetails>
 				<StepNameButton plain tooltip={props.tooltip}>
 					{targets.length} {i18next.t('target.targets')}
 				</StepNameButton>
@@ -139,8 +148,8 @@ export function TargetSelectorButton(props: TargetSelectorProps) {
 						{i18next.t('target.change')}
 					</ChangeButton>
 				)}
-				{targetsTemplate}
-			</>
+				<TargetList>{targetsTemplate}</TargetList>
+			</StepDetails>
 		);
 	}
 

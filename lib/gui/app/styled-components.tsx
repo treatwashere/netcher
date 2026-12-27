@@ -1,5 +1,6 @@
 /*
  * Copyright 2018 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,15 +40,15 @@ import { colors, theme } from './theme';
  * and withModalCancelButton). Global because modals render in a portal.
  */
 const ModalButtonStyles = createGlobalStyle`
-	.etcher-modal-submit.etcher-modal-submit.etcher-modal-submit,
-	.etcher-modal-cancel.etcher-modal-cancel.etcher-modal-cancel {
+	.netcher-modal-submit.netcher-modal-submit.netcher-modal-submit,
+	.netcher-modal-cancel.netcher-modal-cancel.netcher-modal-cancel {
 		font-size: 14px;
 		font-weight: 600;
 		box-shadow: none;
 		opacity: 1;
 	}
 
-	.etcher-modal-submit.etcher-modal-submit.etcher-modal-submit {
+	.netcher-modal-submit.netcher-modal-submit.netcher-modal-submit {
 		background: ${colors.background};
 		border: 1px solid ${colors.background};
 		color: ${colors.warmWhite};
@@ -73,7 +74,7 @@ const ModalButtonStyles = createGlobalStyle`
 		}
 	}
 
-	.etcher-modal-cancel.etcher-modal-cancel.etcher-modal-cancel {
+	.netcher-modal-cancel.netcher-modal-cancel.netcher-modal-cancel {
 		background: none;
 		border: 1px solid #27212a80;
 		color: ${colors.foreground.inverse};
@@ -97,7 +98,7 @@ export const ThemedProvider = ({ children, ...props }: any) => (
 
 export const BaseButton = styled(Button)`
 	font-size: 16px;
-	border-radius: 0;
+	border-radius: 10px;
 
 	${(props: ButtonProps) =>
 		props.primary
@@ -189,7 +190,13 @@ export const IconButton = styled((props) => <Button plain {...props} />)`
 export const StepButton = styled((props: ButtonProps) => (
 	<BaseButton {...props}></BaseButton>
 ))`
-	font-size: 14px;
+	/* Fills the step card */
+	&&& {
+		width: 100%;
+		min-width: 0;
+		padding: 13px 8px;
+		font-size: 14px;
+	}
 `;
 
 export const ChangeButton = styled(Button)`
@@ -312,7 +319,7 @@ const withModalPrimaryButton = (buttonProps?: ButtonProps): ButtonProps => {
 	const rest = withoutButtonVariant(buttonProps);
 	return {
 		...rest,
-		className: `${rest.className ?? ''} etcher-modal-submit`.trim(),
+		className: `${rest.className ?? ''} netcher-modal-submit`.trim(),
 	};
 };
 
@@ -323,16 +330,21 @@ const withModalCancelButton = (buttonProps?: ButtonProps): ButtonProps => {
 	const rest = withoutButtonVariant(buttonProps);
 	return {
 		...rest,
-		className: `${rest.className ?? ''} etcher-modal-cancel`.trim(),
+		className: `${rest.className ?? ''} netcher-modal-cancel`.trim(),
 	};
 };
 
 export const SmallModal = ({
 	primaryButtonProps,
 	cancelButtonProps,
+	titleElement,
+	style,
 	...props
 }: any) => (
 	<ModalBase
+		// Rendition ignores `titleElement` but accepts elements as `title`
+		title={titleElement}
+		style={{ borderRadius: 14, ...style }}
 		primaryButtonProps={withModalPrimaryButton(primaryButtonProps)}
 		cancelButtonProps={withModalCancelButton(cancelButtonProps)}
 		{...props}
@@ -340,9 +352,17 @@ export const SmallModal = ({
 );
 
 export const Modal = styled(
-	({ style, children, primaryButtonProps, cancelButtonProps, ...props }) => {
+	({
+		style,
+		children,
+		primaryButtonProps,
+		cancelButtonProps,
+		titleElement,
+		...props
+	}) => {
 		return (
 			<ModalBase
+				title={titleElement}
 				primaryButtonProps={withModalPrimaryButton(primaryButtonProps)}
 				position="top"
 				width="97vw"
@@ -352,6 +372,7 @@ export const Modal = styled(
 				})}
 				style={{
 					height: '87.5vh',
+					borderRadius: 14,
 					...style,
 				}}
 				{...props}
@@ -363,6 +384,10 @@ export const Modal = styled(
 		);
 	},
 )`
+	&& {
+		border-radius: 14px;
+	}
+
 	> div {
 		padding: 0;
 		height: 99%;
@@ -392,7 +417,7 @@ export const Modal = styled(
 		> div:last-child {
 			margin: 0;
 			flex-direction: row;
-			border-radius: 0 0 7px 7px;
+			border-radius: 0 0 14px 14px;
 			height: 80px;
 			background-color: #fff;
 			justify-content: center;
@@ -469,7 +494,7 @@ function StyledTable<T>() {
 			> [data-display='table-row']
 			> [data-display='table-cell'] {
 			position: sticky;
-			background-color: #f8f9fd;
+			background-color: #fbf4ee;
 			top: 0;
 			z-index: 1;
 
@@ -494,6 +519,12 @@ function StyledTable<T>() {
 			}
 		}
 
+		&&& [data-display='table-head'],
+		&&& [data-display='table-head'] [data-display='table-row'],
+		&&& [data-display='table-head'] [data-display='table-cell'] {
+			background-color: #fbf4ee;
+		}
+
 		[data-display='table-head'] > [data-display='table-row'],
 		[data-display='table-body'] > [data-display='table-row'] {
 			> [data-display='table-cell']:first-child {
@@ -511,8 +542,16 @@ function StyledTable<T>() {
 			}
 
 			&[data-highlight='true'] {
+				&&& {
+					background-color: #ffeaf4 !important;
+				}
+
+				&&& > [data-display='table-cell'] {
+					background-color: transparent;
+				}
+
 				&.system {
-					background-color: ${(props) => (props.showWarnings ? '#fff5e6' : '#e8f5fc')};
+					background-color: ${(props) => (props.showWarnings ? '#fff5e6' : '#fbf4ee')};
 				}
 
 				> [data-display='table-cell']:first-child {
@@ -523,7 +562,7 @@ function StyledTable<T>() {
 
 		&& [data-display='table-row'] > [data-display='table-cell'] {
 			padding: 6px 8px;
-			color: #2a506f;
+			color: ${colors.foreground.inverse};
 		}
 
 		input[type='checkbox'] + div {

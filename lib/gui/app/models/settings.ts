@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +23,7 @@ import { join } from 'path';
 
 import * as packageJSON from '../../../../package.json';
 
-const debug = _debug('etcher:models:settings');
+const debug = _debug('netcher:models:settings');
 
 const JSON_INDENT = 2;
 
@@ -33,9 +34,9 @@ export const DEFAULT_HEIGHT = 480;
  * @summary Userdata directory path
  * @description
  * Defaults to the following:
- * - `%APPDATA%/etcher` on Windows
- * - `$XDG_CONFIG_HOME/etcher` or `~/.config/etcher` on Linux
- * - `~/Library/Application Support/etcher` on macOS
+ * - `%APPDATA%/netcher` on Windows
+ * - `$XDG_CONFIG_HOME/netcher` or `~/.config/netcher` on Linux
+ * - `~/Library/Application Support/netcher` on macOS
  * See https://electronjs.org/docs/api/app#appgetpathname
  *
  * NOTE: We use the remote property when this module
@@ -75,7 +76,8 @@ export async function writeConfigFile(
 }
 
 const DEFAULT_SETTINGS: _.Dictionary<any> = {
-	errorReporting: true,
+	// netcher doesn't send any error reports
+	errorReporting: false,
 	updatesEnabled: ['appimage', 'nsis', 'dmg'].includes(packageJSON.packageType),
 	desktopNotifications: true,
 	autoBlockmapping: true,

@@ -7,7 +7,6 @@ import { MakerDMG } from '@electron-forge/maker-dmg';
 // import { MakerAppImage } from '@reforged/maker-appimage';
 import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
 import { WebpackPlugin } from '@electron-forge/plugin-webpack';
-import { exec } from 'child_process';
 
 import { mainConfig, rendererConfig } from './webpack.config';
 import * as sidecar from './forge.sidecar';
@@ -26,7 +25,7 @@ if (process.env.NODE_ENV === 'production') {
 	};
 
 	winSigningConfig = {
-		signWithParams: `-sha1 ${process.env.SM_CODE_SIGNING_CERT_SHA1_HASH} -tr ${process.env.TIMESTAMP_SERVER} -td sha256 -fd sha256 -d balena-etcher`,
+		signWithParams: `-sha1 ${process.env.SM_CODE_SIGNING_CERT_SHA1_HASH} -tr ${process.env.TIMESTAMP_SERVER} -td sha256 -fd sha256 -d netcher`,
 	};
 }
 
@@ -34,27 +33,32 @@ const config: ForgeConfig = {
 	packagerConfig: {
 		asar: true,
 		icon: './assets/icon',
-		executableName: process.platform === 'linux' ? 'etcher' : 'Etcher',
-		appBundleId: 'io.balena.etcher',
+		executableName: 'netcher',
+		appBundleId: 'io.github.treatwashere.netcher',
 		appCategoryType: 'public.app-category.developer-tools',
-		appCopyright: 'Copyright 2016-2026 Balena Ltd',
+		appCopyright: 'Copyright 2016-2026 Balena Ltd, 2026 treatwashere',
 		darwinDarkModeSupport: true,
-		protocols: [{ name: 'etcher', schemes: ['etcher'] }],
+		protocols: [{ name: 'netcher', schemes: ['netcher'] }],
 		extraResource: [
 			'lib/shared/sudo/sudo-askpass.osascript-zh.js',
 			'lib/shared/sudo/sudo-askpass.osascript-en.js',
 		],
 		osxSign: {
-			// `etcher-util` is the privileged helper invoked under sudo to write
+			// `netcher-util` is the privileged helper invoked under sudo to write
 			// raw disk images: it gets its own entitlements, restricted to the
 			// minimum a pkg-bundled Node.js binary needs to run (JIT + loading its
 			// extracted native addons), rather than inheriting the main app's.
 			optionsForFile: (filePath: string) => ({
-				entitlements: filePath.endsWith('/etcher-util')
+				entitlements: filePath.endsWith('/netcher-util')
 					? './entitlements.mac.util.plist'
 					: './entitlements.mac.plist',
-				hardenedRuntime: true,
+				// Ad-hoc signatures can't load Electron under the hardened runtime
+				hardenedRuntime: process.env.NODE_ENV === 'production',
 			}),
+			// Without a certificate, sign ad hoc so the app opens on Apple silicon
+			...(process.env.NODE_ENV === 'production'
+				? {}
+				: { identity: '-', identityValidation: false }),
 		},
 		...osxSigningConfig,
 	},
@@ -99,8 +103,8 @@ const config: ForgeConfig = {
 		// }),
 		new MakerRpm({
 			options: {
-				name: 'balena-etcher',
-				bin: 'etcher',
+				name: 'netcher',
+				bin: 'netcher',
 				icon: './assets/icon.png',
 				categories: ['Utility'],
 				productDescription,
@@ -109,8 +113,8 @@ const config: ForgeConfig = {
 		}),
 		new MakerDeb({
 			options: {
-				name: 'balena-etcher',
-				bin: 'etcher',
+				name: 'netcher',
+				bin: 'netcher',
 				icon: './assets/icon.png',
 				categories: ['Utility'],
 				section: 'utils',
@@ -144,27 +148,6 @@ const config: ForgeConfig = {
 		}),
 		new sidecar.SidecarPlugin(),
 	],
-	hooks: {
-		postPackage: async (_forgeConfig, options) => {
-			if (options.platform === 'linux') {
-				// symlink the old binary names to the current one for backwards compatibility
-				for (const legacyName of ['balena-etcher', 'balenaEtcher']) {
-					await new Promise<void>((resolve, reject) => {
-						exec(
-							`ln -s "${options.outputPaths}/etcher" "${options.outputPaths}/${legacyName}"`,
-							(err) => {
-								if (err) {
-									reject(err);
-								} else {
-									resolve();
-								}
-							},
-						);
-					});
-				}
-			}
-		},
-	},
 };
 
 export default config;

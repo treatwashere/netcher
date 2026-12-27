@@ -1,5 +1,6 @@
 /*
  * Copyright 2019 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,6 +41,7 @@ import { logException } from '../../modules/analytics';
 import { open as openExternal } from '../../os/open-external/services/open-external';
 import type { GenericTableProps } from '../../styled-components';
 import { Alert, Link, Modal, Table } from '../../styled-components';
+import { colors } from '../../theme';
 
 import type { SourceMetadata } from '../../../../shared/typings/source-selector';
 import { middleEllipsis } from '../../utils/middle-ellipsis';
@@ -126,12 +128,12 @@ const InitProgress = styled(
 	::-webkit-progress-bar {
 		width: 130px;
 		height: 4px;
-		background-color: #dde1f0;
+		background-color: #e9e0e4;
 		border-radius: 14px;
 	}
 
 	::-webkit-progress-value {
-		background-color: #1496e1;
+		background-color: ${colors.background};
 		border-radius: 14px;
 	}
 `;
@@ -400,7 +402,7 @@ export class DriveSelector extends React.Component<
 						<Txt
 							fontSize={11}
 							ml={12}
-							color="#5b82a7"
+							color={`${colors.background}99`}
 							style={{ fontWeight: 600 }}
 						>
 							{i18next.t('drives.find', { length: drives.length })}
