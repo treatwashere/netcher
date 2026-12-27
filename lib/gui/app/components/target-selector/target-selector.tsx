@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +16,7 @@
  */
 
 import * as React from 'react';
-import { Flex, Txt } from 'rendition';
+import { Txt } from 'rendition';
 
 import type { DriveSelectorProps } from '../drive-selector/drive-selector';
 import { DriveSelector } from '../drive-selector/drive-selector';
@@ -27,6 +28,7 @@ import {
 	deselectAllDrives,
 } from '../../models/selection-state';
 import { observe } from '../../models/store';
+import { StepCard } from '../step-card/step-card';
 import { TargetSelectorButton } from './target-selector-button';
 
 import TgtSvg from '../../../assets/tgt.svg';
@@ -87,14 +89,12 @@ interface TargetSelectorProps {
 	disabled: boolean;
 	hasDrive: boolean;
 	flashing: boolean;
-	hideAnalyticsAlert: () => void;
 }
 
 export const TargetSelector = ({
 	disabled,
 	hasDrive,
 	flashing,
-	hideAnalyticsAlert,
 }: TargetSelectorProps) => {
 	// TODO: inject these from redux-connector
 	const [{ driveListLabel, targets }, setStateSlice] = React.useState(
@@ -111,22 +111,18 @@ export const TargetSelector = ({
 
 	const hasSystemDrives = targets.some((target) => target.isSystem);
 	return (
-		<Flex flexDirection="column" alignItems="center">
-			<DriveSvg
-				className={disabled ? 'disabled' : ''}
-				width="40px"
-				style={{
-					marginBottom: 30,
-				}}
-			/>
-
+		<StepCard
+			step={2}
+			title={i18next.t('steps.drive')}
+			state={disabled ? 'disabled' : hasDrive ? 'done' : 'active'}
+			icon={<DriveSvg width="40px" height="40px" />}
+		>
 			<TargetSelectorButton
 				disabled={disabled}
 				show={!hasDrive}
 				tooltip={driveListLabel}
 				openDriveSelector={() => {
 					setShowTargetSelectorModal(true);
-					hideAnalyticsAlert();
 				}}
 				reselectDrive={() => {
 					setShowTargetSelectorModal(true);
@@ -136,14 +132,8 @@ export const TargetSelector = ({
 			/>
 
 			{hasSystemDrives ? (
-				<Txt
-					color="#fca321"
-					style={{
-						position: 'absolute',
-						bottom: '25px',
-					}}
-				>
-					Warning: {warning.systemDrive()}
+				<Txt color="#fca321" fontSize="12px" align="center">
+					{warning.systemDrive()}
 				</Txt>
 			) : null}
 
@@ -176,6 +166,6 @@ export const TargetSelector = ({
 					}}
 				/>
 			)}
-		</Flex>
+		</StepCard>
 	);
 };

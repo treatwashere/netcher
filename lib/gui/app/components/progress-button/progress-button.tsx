@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,18 +16,19 @@
  */
 
 import * as React from 'react';
-import { Flex, Button, ProgressBar, Txt } from 'rendition';
+import { Button, ProgressBar, Txt } from 'rendition';
 import { default as styled } from 'styled-components';
 
 import { fromFlashState } from '../../modules/progress-status';
 import { StepButton, textButtonStyles } from '../../styled-components';
-import { colors } from '../../theme';
+import { buttonFont, colors } from '../../theme';
+import { StepDetails } from '../step-card/step-card';
 import * as i18next from 'i18next';
 
 const FlashProgressBar = styled(ProgressBar)`
 	> div {
 		width: 100%;
-		height: 12px;
+		height: 10px;
 		color: white !important;
 		text-shadow: none !important;
 		transition-duration: 0s;
@@ -37,8 +39,8 @@ const FlashProgressBar = styled(ProgressBar)`
 	}
 
 	width: 100%;
-	height: 12px;
-	margin-bottom: 6px;
+	height: 10px;
+	margin-bottom: 10px;
 	border-radius: 14px;
 	font-size: 16px;
 	line-height: 48px;
@@ -70,11 +72,17 @@ const CancelButton = styled(({ type, onClick, ...props }) => {
 	&&&:hover,
 	&&&:focus,
 	&&&:active {
-		width: auto;
+		width: 100%;
 		height: auto;
+		padding: 12px 8px;
 		background: none;
-		border: none;
+		border: 1px solid ${colors.card.borderActive};
+		border-radius: 10px;
 		box-shadow: none;
+	}
+
+	&&&:enabled:hover {
+		border-color: ${colors.warmWhite};
 	}
 `;
 
@@ -90,32 +98,31 @@ export class ProgressButton extends React.PureComponent<ProgressButtonProps> {
 		if (this.props.active) {
 			return (
 				<>
-					<Flex
-						alignItems="baseline"
-						justifyContent="space-between"
-						width="100%"
-						style={{
-							marginTop: 42,
-							marginBottom: '6px',
-							fontSize: 16,
-							fontWeight: 600,
-						}}
-					>
-						<Flex>
-							<Txt
-								color={colors.foreground.subtle}
-								style={{ fontWeight: 'normal' }}
-							>
-								{status}&nbsp;
-							</Txt>
-							<Txt color={colors.accent.secondary}>{position}</Txt>
-						</Flex>
-						{type && <CancelButton type={type} onClick={this.props.cancel} />}
-					</Flex>
-					<FlashProgressBar
-						background={colors.accent.secondary}
-						value={percentage}
-					/>
+					<StepDetails>
+						<Txt
+							color={colors.accent.secondary}
+							style={{
+								fontFamily: buttonFont,
+								fontSize: 48,
+								fontWeight: 600,
+								lineHeight: '56px',
+								fontVariantNumeric: 'tabular-nums',
+								margin: '40px 0 2px',
+								minHeight: 56,
+							}}
+						>
+							{position}
+						</Txt>
+						<Txt color={colors.foreground.subtle} mb={20}>
+							{status}
+						</Txt>
+						<FlashProgressBar
+							background={colors.accent.secondary}
+							value={percentage}
+						/>
+						{this.props.children}
+					</StepDetails>
+					<CancelButton type={type} onClick={this.props.cancel} />
 				</>
 			);
 		}
@@ -124,9 +131,6 @@ export class ProgressButton extends React.PureComponent<ProgressButtonProps> {
 				primary
 				onClick={this.props.callback}
 				disabled={this.props.disabled}
-				style={{
-					marginTop: 30,
-				}}
 			>
 				{i18next.t('flash.flashNow')}
 			</StepButton>

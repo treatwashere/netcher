@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -54,6 +55,7 @@ import {
 } from '../../styled-components';
 import { colors } from '../../theme';
 import { middleEllipsis } from '../../utils/middle-ellipsis';
+import { StepCard, StepDetails } from '../step-card/step-card';
 import { SVGIcon } from '../svg-icon/svg-icon';
 
 import ImageSvg from '../../../assets/image.svg';
@@ -299,7 +301,6 @@ const FlowSelector = styled(
 
 interface SourceSelectorProps {
 	flashing: boolean;
-	hideAnalyticsAlert: () => void;
 }
 
 interface SourceSelectorState {
@@ -313,6 +314,7 @@ interface SourceSelectorState {
 	defaultFlowActive: boolean;
 	imageSelectorOpen: boolean;
 	imageLoading: boolean;
+	isDraggedOver: boolean;
 }
 
 export class SourceSelector extends React.Component<
@@ -332,6 +334,7 @@ export class SourceSelector extends React.Component<
 			defaultFlowActive: true,
 			imageSelectorOpen: false,
 			imageLoading: false,
+			isDraggedOver: false,
 		};
 
 		// Bind `this` since it's used in an event's callback
@@ -349,20 +352,6 @@ export class SourceSelector extends React.Component<
 	public componentWillUnmount() {
 		this.unsubscribe?.();
 		ipcRenderer.removeListener('select-image', this.onSelectImage);
-	}
-
-	public componentDidUpdate(
-		_prevProps: Readonly<SourceSelectorProps>,
-		prevState: Readonly<SourceSelectorState>,
-	) {
-		if (
-			(!prevState.showDriveSelector && this.state.showDriveSelector) ||
-			(!prevState.showURLSelector && this.state.showURLSelector) ||
-			(!prevState.showImageDetails && this.state.showImageDetails) ||
-			(!prevState.imageSelectorOpen && this.state.imageSelectorOpen)
-		) {
-			this.props.hideAnalyticsAlert();
-		}
 	}
 
 	private async onSelectImage(_event: IpcRendererEvent, imagePath: string) {
@@ -384,7 +373,6 @@ export class SourceSelector extends React.Component<
 
 	private reselectSource() {
 		selectionState.deselectImage();
-		this.props.hideAnalyticsAlert();
 	}
 
 	private selectSource(
@@ -435,7 +423,7 @@ export class SourceSelector extends React.Component<
 
 						if (requestMetadata === undefined) {
 							throw new Error(
-								'Failed to start the flasher sidecar process. Please restart Etcher and try again.',
+								'Failed to start the flasher sidecar process. Please restart netcher and try again.',
 							);
 						}
 
@@ -520,9 +508,11 @@ export class SourceSelector extends React.Component<
 		}
 	}
 
-	private async onDrop(event: React.DragEvent<HTMLDivElement>) {
+	private async onDrop(event: React.DragEvent<HTMLElement>) {
+		this.setState({ isDraggedOver: false });
 		const file = event.dataTransfer.files.item(0);
-		if (file != null) {
+		// The image can't change once it's being written
+		if (file != null && !this.props.flashing) {
 			await this.selectSource(webUtils.getPathForFile(file), 'File').promise;
 		}
 	}
@@ -539,14 +529,22 @@ export class SourceSelector extends React.Component<
 		});
 	}
 
-	private onDragOver(event: React.DragEvent<HTMLDivElement>) {
+	private onDragOver(event: React.DragEvent<HTMLElement>) {
 		// Needed to get onDrop events on div elements
 		event.preventDefault();
 	}
 
-	private onDragEnter(event: React.DragEvent<HTMLDivElement>) {
+	private onDragEnter(event: React.DragEvent<HTMLElement>) {
 		// Needed to get onDrop events on div elements
 		event.preventDefault();
+		this.setState({ isDraggedOver: !this.props.flashing });
+	}
+
+	private onDragLeave(event: React.DragEvent<HTMLElement>) {
+		// Also fires when moving between the card's own children
+		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+			this.setState({ isDraggedOver: false });
+		}
 	}
 
 	private showSelectedImageDetails() {
@@ -565,7 +563,6 @@ export class SourceSelector extends React.Component<
 		});
 	}
 
-	// TODO add a visual change when dragging a file over the selector
 	public render() {
 		const { flashing } = this.props;
 		const {
@@ -592,27 +589,25 @@ export class SourceSelector extends React.Component<
 
 		return (
 			<>
-				<Flex
-					flexDirection="column"
-					alignItems="center"
-					onDrop={(evt: React.DragEvent<HTMLDivElement>) => this.onDrop(evt)}
-					onDragEnter={(evt: React.DragEvent<HTMLDivElement>) =>
+				<StepCard
+					step={1}
+					title={i18next.t('steps.image')}
+					state={selectionImage !== undefined ? 'done' : 'active'}
+					highlighted={this.state.isDraggedOver}
+					icon={<SVGIcon contents={imageLogo} fallback={ImageSvg} />}
+					onDrop={(evt: React.DragEvent<HTMLElement>) => this.onDrop(evt)}
+					onDragEnter={(evt: React.DragEvent<HTMLElement>) =>
 						this.onDragEnter(evt)
 					}
-					onDragOver={(evt: React.DragEvent<HTMLDivElement>) =>
+					onDragOver={(evt: React.DragEvent<HTMLElement>) =>
 						this.onDragOver(evt)
 					}
+					onDragLeave={(evt: React.DragEvent<HTMLElement>) =>
+						this.onDragLeave(evt)
+					}
 				>
-					<SVGIcon
-						contents={imageLogo}
-						fallback={ImageSvg}
-						style={{
-							marginBottom: 30,
-						}}
-					/>
-
 					{selectionImage !== undefined || imageLoading ? (
-						<>
+						<StepDetails>
 							<StepNameButton
 								plain
 								onClick={() => this.showSelectedImageDetails()}
@@ -634,7 +629,7 @@ export class SourceSelector extends React.Component<
 							{!isNil(imageSize) && !imageLoading && (
 								<DetailsText>{prettyBytes(imageSize)}</DetailsText>
 							)}
-						</>
+						</StepDetails>
 					) : (
 						<>
 							<FlowSelector
@@ -669,9 +664,12 @@ export class SourceSelector extends React.Component<
 								onMouseEnter={() => this.setDefaultFlowActive(false)}
 								onMouseLeave={() => this.setDefaultFlowActive(true)}
 							/>
+							<Txt mt={10} fontSize="12px" color={colors.foreground.subtlest}>
+								{i18next.t('source.dropHint')}
+							</Txt>
 						</>
 					)}
-				</Flex>
+				</StepCard>
 
 				{this.state.warning != null && (
 					<SmallModal

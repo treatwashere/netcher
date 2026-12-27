@@ -1,5 +1,6 @@
 /*
  * Copyright 2017 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -66,24 +67,18 @@ export function buildWindowMenu(window: electron.BrowserWindow) {
 			label: i18next.t('menu.help'),
 			submenu: [
 				{
-					label: i18next.t('menu.pro'),
-					click() {
-						electron.shell.openExternal(
-							'https://etcher.io/pro?utm_source=etcher_menu&ref=etcher_menu',
-						);
-					},
-				},
-				{
 					label: i18next.t('menu.website'),
 					click() {
-						electron.shell.openExternal('https://etcher.io?ref=etcher_menu');
+						electron.shell.openExternal(
+							'https://github.com/treatwashere/netcher',
+						);
 					},
 				},
 				{
 					label: i18next.t('menu.issue'),
 					click() {
 						electron.shell.openExternal(
-							'https://github.com/balena-io/etcher/issues',
+							'https://github.com/treatwashere/netcher/issues',
 						);
 					},
 				},

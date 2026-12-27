@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +37,7 @@ import {
 	TargetSelectorModal,
 } from '../../components/target-selector/target-selector';
 
+import { StepCard } from '../../components/step-card/step-card';
 import FlashSvg from '../../../assets/flash.svg';
 import DriveStatusWarningModal from '../../components/drive-status-warning-modal/drive-status-warning-modal';
 import * as i18next from 'i18next';
@@ -145,7 +147,6 @@ interface FlashStepProps {
 	shouldFlashStepBeDisabled: boolean;
 	goToSuccess: () => void;
 	isFlashing: boolean;
-	style?: React.CSSProperties;
 	// TODO: factorize
 	step: 'decompressing' | 'flashing' | 'verifying';
 	percentage: number;
@@ -153,7 +154,6 @@ interface FlashStepProps {
 	failed: number;
 	speed?: number;
 	eta?: number;
-	width: string;
 }
 
 export interface DriveWithWarnings extends constraints.DrivelistDrive {
@@ -248,20 +248,16 @@ export class FlashStep extends React.PureComponent<
 	public render() {
 		return (
 			<>
-				<Flex
-					flexDirection="column"
-					alignItems="start"
-					width={this.props.width}
-					style={this.props.style}
+				<StepCard
+					step={3}
+					title={i18next.t('steps.flash')}
+					state={this.props.shouldFlashStepBeDisabled ? 'disabled' : 'active'}
+					icon={
+						this.props.isFlashing ? undefined : (
+							<FlashSvg width="40px" height="40px" />
+						)
+					}
 				>
-					<FlashSvg
-						height="40px"
-						className={this.props.shouldFlashStepBeDisabled ? 'disabled' : ''}
-						style={{
-							margin: '0 auto',
-						}}
-					/>
-
 					<ProgressButton
 						type={this.props.step}
 						active={this.props.isFlashing}
@@ -270,39 +266,44 @@ export class FlashStep extends React.PureComponent<
 						disabled={this.props.shouldFlashStepBeDisabled}
 						cancel={imageWriter.cancel}
 						callback={() => this.tryFlash()}
-					/>
-
-					{!_.isNil(this.props.speed) &&
-						this.props.percentage !== COMPLETED_PERCENTAGE && (
-							<Flex
-								justifyContent="space-between"
-								fontSize="14px"
-								color={colors.foreground.subtle}
-								width="100%"
-							>
-								<Txt>
-									{i18next.t('flash.speedShort', {
-										speed: this.props.speed.toFixed(SPEED_PRECISION),
-									})}
-								</Txt>
-								{!_.isNil(this.props.eta) && (
+					>
+						{!_.isNil(this.props.speed) &&
+							this.props.percentage !== COMPLETED_PERCENTAGE && (
+								<Flex
+									justifyContent="space-between"
+									fontSize="13px"
+									color={colors.foreground.subtle}
+									width="100%"
+								>
 									<Txt>
-										{i18next.t('flash.eta', {
-											eta: formatSeconds(this.props.eta),
+										{i18next.t('flash.speedShort', {
+											speed: this.props.speed.toFixed(SPEED_PRECISION),
 										})}
 									</Txt>
-								)}
+									{!_.isNil(this.props.eta) && (
+										<Txt>
+											{i18next.t('flash.eta', {
+												eta: formatSeconds(this.props.eta),
+											})}
+										</Txt>
+									)}
+								</Flex>
+							)}
+
+						{Boolean(this.props.failed) && (
+							<Flex
+								color={colors.warmWhite}
+								fontSize="13px"
+								alignItems="center"
+								mt={12}
+							>
+								<CircleSvg height="0.8em" fill="#ff4444" />
+								<Txt ml={8}>{this.props.failed}</Txt>
+								<Txt ml={1}>{messages.progress.failed(this.props.failed)}</Txt>
 							</Flex>
 						)}
-
-					{Boolean(this.props.failed) && (
-						<Flex color="#fff" alignItems="center" mt={35}>
-							<CircleSvg height="1em" fill="#ff4444" />
-							<Txt ml={10}>{this.props.failed}</Txt>
-							<Txt ml={10}>{messages.progress.failed(this.props.failed)}</Txt>
-						</Flex>
-					)}
-				</Flex>
+					</ProgressButton>
+				</StepCard>
 
 				{this.state.warningMessage && (
 					<DriveStatusWarningModal

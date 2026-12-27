@@ -14,7 +14,7 @@
 Dockerfile* text
 .dockerignore text
 .editorconfig text
-etcher text
+netcher text
 .git* text
 *.html text
 *.json text eol=lf

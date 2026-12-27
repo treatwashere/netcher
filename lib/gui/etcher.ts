@@ -1,5 +1,6 @@
 /*
  * Copyright 2016 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,7 +42,7 @@ import { anonymizeSentryData } from './app/modules/analytics';
 
 import { delay } from '../shared/utils';
 
-const customProtocol = 'etcher';
+const customProtocol = 'netcher';
 const scheme = `${customProtocol}://`;
 const updatablePackageTypes = ['appimage', 'nsis', 'dmg'];
 const packageUpdatable = updatablePackageTypes.includes(packageType);
@@ -141,7 +142,7 @@ async function selectImageURL(url?: string) {
 	}
 }
 
-// This will catch clicks on links such as <a href="etcher://...">Open in Etcher</a>
+// This will catch clicks on links such as <a href="netcher://...">Open in netcher</a>
 // We need to listen to the event before everything else otherwise the event won't be fired
 electron.app.on('open-url', async (event, data) => {
 	event.preventDefault();
@@ -176,7 +177,6 @@ async function createMainWindow() {
 			backgroundThrottling: false,
 			nodeIntegration: true,
 			contextIsolation: false,
-			webviewTag: true,
 			zoomFactor: width / defaultWidth,
 			preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
 		},
@@ -277,24 +277,6 @@ async function main(): Promise<void> {
 			} else {
 				console.log('Build menu failed. ');
 			}
-		});
-
-		electron.ipcMain.on('webview-dom-ready', (_, id) => {
-			const webview = electron.webContents.fromId(id);
-
-			// Open link in browser if it's opened as a 'foreground-tab'
-			webview!.setWindowOpenHandler((event) => {
-				const url = new URL(event.url);
-				if (
-					(url.protocol === 'http:' || url.protocol === 'https:') &&
-					event.disposition === 'foreground-tab' &&
-					// Don't open links if they're disabled by the env var
-					!settings.getSync('disableExternalLinks')
-				) {
-					electron.shell.openExternal(url.href);
-				}
-				return { action: 'deny' };
-			});
 		});
 	}
 }

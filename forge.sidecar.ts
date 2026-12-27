@@ -143,7 +143,7 @@ export class SidecarPlugin extends PluginBase<void> {
 		const BASE_DIR = path.join('out', 'sidecar');
 		const SRC_DIR = path.join(BASE_DIR, 'src');
 		const BIN_DIR = path.join(BASE_DIR, 'bin');
-		const BIN_NAME = `etcher-util${process.platform === 'win32' ? '.exe' : ''}`;
+		const BIN_NAME = `netcher-util${process.platform === 'win32' ? '.exe' : ''}`;
 
 		return {
 			resolveForgeConfig: async (currentConfig) => {

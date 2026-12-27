@@ -1,5 +1,6 @@
 /*
  * Copyright 2018 balena.io
+ * Modified 2026 for netcher
  *
  * Licensed under the Apache License, Version 2.0 (the "License"),
  * you may not use this file except in compliance with the License.
@@ -24,6 +25,14 @@ export const colors = {
 	backgroundHover: '#564D5A',
 	accent: {
 		secondary: '#FFCBE3',
+	},
+	// Step cards on the main page: `warmWhite` at low opacities
+	card: {
+		background: '#FBF4EE08',
+		backgroundActive: '#FBF4EE12',
+		border: '#FBF4EE1F',
+		borderActive: '#FBF4EE59',
+		tile: '#FBF4EE12',
 	},
 	foreground: {
 		subtle: '#FBF4EEE5',
@@ -117,7 +126,7 @@ export const theme = _.merge({}, Theme, {
 	button: {
 		border: {
 			width: '0',
-			radius: '0',
+			radius: '10px',
 		},
 		disabled: {
 			opacity: 1,

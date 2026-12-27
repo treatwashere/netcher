@@ -1,17 +1,17 @@
 {
-  "name": "Etcher",
+  "name": "netcher",
   "private": true,
-  "displayName": "Etcher",
-  "productName": "Etcher",
-  "version": "2.1.12",
+  "displayName": "netcher",
+  "productName": "netcher",
+  "version": "1.0.0",
   "packageType": "local",
   "main": ".webpack/main",
   "description": "Flash OS images to SD cards and USB drives, safely and easily.",
-  "productDescription": "Etcher is a powerful OS image flasher built with web technologies to ensure flashing an SDCard or USB drive is a pleasant and safe experience. It protects you from accidentally writing to your hard-drives, ensures every byte of data was written correctly and much more.",
-  "homepage": "https://github.com/balena-io/etcher",
+  "productDescription": "netcher writes OS images to SD cards and USB drives. It hides your system drives by default and checks every byte after writing. It is a fork of balenaEtcher.",
+  "homepage": "https://github.com/treatwashere/netcher",
   "repository": {
     "type": "git",
-    "url": "git@github.com:balena-io/etcher.git"
+    "url": "git@github.com:treatwashere/netcher.git"
   },
   "scripts": {
     "prettify": "prettier --write lib/**/*.css && balena-lint --fix --typescript typings lib tests forge.config.ts forge.sidecar.ts webpack.config.ts",
@@ -27,7 +27,7 @@
       "pre-commit": "npm run prettify"
     }
   },
-  "author": "Balena Ltd. <hello@balena.io>",
+  "author": "treatwashere",
   "license": "Apache-2.0",
   "dependencies": {
     "@electron/remote": "^2.1.2",
@@ -144,9 +144,6 @@
   },
   "engines": {
     "node": ">=24 <25"
-  },
-  "versionist": {
-    "publishedAt": "2026-12-07T13:47:32.350Z"
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.8",
